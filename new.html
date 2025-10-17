@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Student Dashboard</title>
+  <style>
+    /* Basic reset */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(135deg,#f6f8ff,#f9fbf7);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      color: #111827;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 920px;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 8px 30px rgba(18, 38, 63, 0.08);
+      padding: 24px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    header h1 {
+      font-size: 20px;
+      letter-spacing: -0.2px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 140px auto;
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 16px;
+    }
+
+    label {
+      font-size: 12px;
+      margin-bottom: 6px;
+      color: #374151;
+    }
+
+    .input-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+
+    input[type="text"], input[type="number"], select {
+      padding: 10px 12px;
+      border: 1px solid #e6e9ef;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input[type="text"]:focus, input[type="number"]:focus, select:focus {
+      box-shadow: 0 0 0 4px rgba(99,102,241,0.06);
+      border-color: #6366f1;
+    }
+
+    button {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .btn-add {
+      background: linear-gradient(90deg,#6366f1,#8b5cf6);
+      color: white;
+    }
+
+    .btn-clear {
+      background: transparent;
+      color: #374151;
+      border: 1px solid #e6e9ef;
+    }
+
+    .message {
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: #065f46;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 12px;
+      background: linear-gradient(180deg,#fafbff,#f3f4ff);
+      border-bottom: 1px solid #eef2ff;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    tbody tr:nth-child(even) { background: #fbfbff; }
+    tbody td {
+      padding: 12px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .actions button {
+      padding: 6px 8px;
+      font-size: 13px;
+      border-radius: 8px;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .btn-delete {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 18px;
+      color: #6b7280;
+    }
+
+    /* responsive */
+    @media (max-width:720px) {
+      .form-row { grid-template-columns: 1fr; }
+      .form-row .full { grid-column: 1 / -1; }
+      header { flex-direction: column; align-items:flex-start; gap:8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" aria-live="polite">
+    <header>
+      <h1>Student Dashboard</h1>
+      <div style="font-size:13px;color:#6b7280">Add and manage student records</div>
+    </header>
+
+    <form id="studentForm" onsubmit="return false;" aria-label="Add student">
+      <div class="form-row">
+        <div class="input-wrap">
+          <label for="studentName">Student Name</label>
+          <input id="studentName" type="text" placeholder="e.g. Abhinay Rathore" required>
+        </div>
+
+        <div class="input-wrap">
+          <label for="rollNumber">Roll Number</label>
+          <input id="rollNumber" type="text" placeholder="e.g. 2400140140001" required>
+        </div>
+
+        <div class="input-wrap">
+          <label for="grade">Grade</label>
+          <select id="grade" required>
+            <option value="">Select grade</option>
+            <option>A+</option>
+            <option>A</option>
+            <option>B+</option>
+            <option>B</option>
+            <option>C</option>
+            <option>Fail</option>
+          </select>
+        </div>
+
+        <div style="display:flex;gap:8px;">
+          <button id="addBtn" class="btn-add" type="button">Add Student</button>
+          <button id="clearBtn" class="btn-clear" type="button">Clear</button>
+        </div>
+      </div>
+    </form>
+
+    <div id="msg" class="message" aria-hidden="true" style="display:none;"></div>
+
+    <div style="overflow-x:auto;">
+      <table id="studentsTable" aria-describedby="tableDesc">
+        <caption id="tableDesc" style="display:none">Table of students with name, roll number and grade.</caption>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Student Name</th>
+            <th>Roll Number</th>
+            <th>Grade</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr class="empty-row"><td class="empty" colspan="5">No students added yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // Simple student dashboard logic
+    (function() {
+      const nameInput = document.getElementById('studentName');
+      const rollInput = document.getElementById('rollNumber');
+      const gradeSelect = document.getElementById('grade');
+      const addBtn = document.getElementById('addBtn');
+      const clearBtn = document.getElementById('clearBtn');
+      const msg = document.getElementById('msg');
+      const tableBody = document.getElementById('tableBody');
+
+      // Internal storage (in-memory)
+      const students = [];
+
+      // Utility: show message
+      function showMessage(text, timeout = 2500) {
+        msg.textContent = text;
+        msg.style.display = 'block';
+        setTimeout(() => { msg.style.display = 'none'; }, timeout);
+      }
+
+      // Render table
+      function renderTable() {
+        // Clear body
+        tableBody.innerHTML = '';
+        if (students.length === 0) {
+          const tr = document.createElement('tr');
+          tr.className = 'empty-row';
+          tr.innerHTML = '<td class="empty" colspan="5">No students added yet.</td>';
+          tableBody.appendChild(tr);
+          return;
+        }
+
+        students.forEach((s, idx) => {
+          const tr = document.createElement('tr');
+
+          const noTd = document.createElement('td');
+          noTd.textContent = idx + 1;
+
+          const nameTd = document.createElement('td');
+          nameTd.textContent = s.name;
+
+          const rollTd = document.createElement('td');
+          rollTd.textContent = s.roll;
+
+          const gradeTd = document.createElement('td');
+          gradeTd.textContent = s.grade;
+
+          const actionsTd = document.createElement('td');
+          actionsTd.className = 'actions';
+
+          const delBtn = document.createElement('button');
+          delBtn.className = 'btn-delete';
+          delBtn.textContent = 'Delete';
+          delBtn.type = 'button';
+          delBtn.addEventListener('click', () => {
+            if (confirm('Remove this student record?')) {
+              students.splice(idx, 1);
+              renderTable();
+              showMessage('Student removed');
+            }
+          });
+
+          actionsTd.appendChild(delBtn);
+
+          tr.appendChild(noTd);
+          tr.appendChild(nameTd);
+          tr.appendChild(rollTd);
+          tr.appendChild(gradeTd);
+          tr.appendChild(actionsTd);
+
+          tableBody.appendChild(tr);
+        });
+      }
+
+      // Basic validation
+      function validateInputs(name, roll, grade) {
+        if (!name.trim()) {
+          showMessage('Please enter a student name.');
+          nameInput.focus();
+          return false;
+        }
+        if (!roll.trim()) {
+          showMessage('Please enter roll number.');
+          rollInput.focus();
+          return false;
+        }
+        // optional: roll format check (digits/letters)
+        if (!grade) {
+          showMessage('Please select a grade.');
+          gradeSelect.focus();
+          return false;
+        }
+        // Prevent duplicate roll numbers
+        const dup = students.some(s => s.roll.toLowerCase() === roll.toLowerCase());
+        if (dup) {
+          showMessage('A student with this roll number already exists.');
+          rollInput.focus();
+          return false;
+        }
+        return true;
+      }
+
+      // Add student
+      addBtn.addEventListener('click', () => {
+        const name = nameInput.value;
+        const roll = rollInput.value;
+        const grade = gradeSelect.value;
+
+        if (!validateInputs(name, roll, grade)) return;
+
+        students.push({ name: name.trim(), roll: roll.trim(), grade: grade.trim() });
+        renderTable();
+        showMessage('Student added successfully');
+
+        // clear form
+        nameInput.value = '';
+        rollInput.value = '';
+        gradeSelect.value = '';
+        nameInput.focus();
+      });
+
+      // Clear form fields
+      clearBtn.addEventListener('click', () => {
+        nameInput.value = '';
+        rollInput.value = '';
+        gradeSelect.value = '';
+        nameInput.focus();
+      });
+
+      // initial render
+      renderTable();
+    })();
+  </script>
+</body>
+</html>
